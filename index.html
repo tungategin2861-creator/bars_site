@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>    Savcım Benimle Barışır mısın? 🫶</title>
+  <meta name="description" content=" Savcım Benimle barışır mısın?" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1220; --card:#0f172a; --text:#e5e7eb; --muted:#94a3b8;
+      --yes:#10b981; /* emerald */
+      --yes2:#22c55e; /* green */
+      --no:#ef4444;  /* red */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Poppins,system-ui,Segoe UI,Roboto,Arial;background:radial-gradient(1000px 700px at 10% 10%, #111827 0%, var(--bg) 60%);color:var(--text);overflow:hidden}
+    .wrap{min-height:100%;display:grid;place-items:center;padding:24px}
+    .card{width:min(720px,92vw);background:linear-gradient(180deg,#0f172ad0,#0b1220f2);border:1px solid #1f2a44;border-radius:28px;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04)}
+    h1{margin:0;text-align:center;font-size:clamp(28px,4vw,42px);line-height:1.15}
+    p{margin:10px 0 0;text-align:center;color:var(--muted)}
+
+    .btns{position:relative;margin:26px auto 6px; height:220px; width:min(520px, 92%);}
+    .btn{position:relative;appearance:none;border:none;cursor:pointer;font-weight:900;letter-spacing:.2px;padding:16px 22px;border-radius:18px;font-size:18px;transition:transform .08s ease, box-shadow .2s ease, background .2s;display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:white;user-select:none}
+    .btn:active{transform:translateY(0) scale(.98)}
+    .btn.yes{background:linear-gradient(135deg,var(--yes),var(--yes2));box-shadow:0 12px 40px rgba(16,185,129,.35);}
+    .btn.yes:hover{transform:translateY(-1px)}
+    .btn.no{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--no); filter:saturate(140%) contrast(120%); box-shadow:0 8px 30px rgba(239,68,68,.35);}
+    .ugly{transform:rotate(-2deg); text-shadow:1px 1px 0 #000;}
+
+    .hint{font-size:12px;text-align:center;color:#a5b4fc}
+
+    /* floating hearts */
+    .heart{ position:fixed; z-index:0; pointer-events:none; opacity:.5; filter:blur(.3px)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Benimle barışır mısın? 🥺💖</h1>
+      <p>Küçük bir şarkı eşliğinde barışmaya ne dersin?</p>
+      <div class="btns" id="stage">
+        <button class="btn yes" id="yesBtn">💚 Evet, Doğkanım ✨</button>
+        <button class="btn no ugly" id="noBtn">❌ Hayır (:()</button>
+      </div>
+      <div class="hint">* hayıra basmana izin yok tabii ki 😅</div>
+    </div>
+  </div>
+
+  <script>
+    const YES_URL = "https://www.youtube.com/watch?v=DNGG4l8Kw2A"; // yönlendirilecek şarkı
+    const yes = document.getElementById('yesBtn');
+    const no = document.getElementById('noBtn');
+    const stage = document.getElementById('stage');
+
+    // YES → YouTube'a yönlendir
+    yes.addEventListener('click', () => {
+      window.location.href = YES_URL;
+    });
+
+    // NO → kaçan buton (mouse yaklaşınca konum değiştir)
+    function moveNo(){
+      const rect = stage.getBoundingClientRect();
+      const bRect = no.getBoundingClientRect();
+      const pad = 8;
+      const maxLeft = rect.width - bRect.width - pad;
+      const maxTop  = rect.height - bRect.height - pad;
+      const x = Math.max(pad, Math.floor(Math.random()*maxLeft));
+      const y = Math.max(pad, Math.floor(Math.random()*maxTop));
+      no.style.left = x + 'px';
+      no.style.top  = y + 'px';
+      no.style.transform = 'translate(0,0) rotate(' + (Math.random()*6-3) + 'deg)';
+    }
+
+    // İlk konum
+    moveNo();
+
+    // Yaklaşınca kaçır
+    no.addEventListener('mouseenter', moveNo);
+    stage.addEventListener('mousemove', (e) => {
+      const n = no.getBoundingClientRect();
+      const distX = Math.abs(e.clientX - (n.left + n.width/2));
+      const distY = Math.abs(e.clientY - (n.top + n.height/2));
+      const threshold = 120; // yakınlaşma eşiği
+      if(distX < threshold && distY < threshold){ moveNo(); }
+    });
+
+    // Dokunmatik için
+    no.addEventListener('touchstart', (e)=>{ e.preventDefault(); moveNo(); }, {passive:false});
+
+    // Nadir de olsa tıklanırsa bile kaçsın
+    no.addEventListener('click', (e)=>{ e.preventDefault(); moveNo(); });
+
+    // Minimal kalp efekti
+    const colors = ['#f472b6','#fb7185','#60a5fa','#22d3ee','#34d399'];
+    function heart(){
+      const h = document.createElement('div'); h.className = 'heart';
+      const size = Math.random()*10+8; h.style.width = size+'px';h.style.height = size+'px';
+      h.style.left = (Math.random()*100)+'vw'; h.style.bottom = '-20px'; h.style.opacity = .2 + Math.random()*.4;
+      h.style.background = colors[Math.floor(Math.random()*colors.length)];
+      h.style.clipPath = 'path("M12 4C12 1.79086 10.2091 0 8 0C6.35369 0 4.92495 0.957277 4.28843 2.33749C3.65192 0.957277 2.22318 0 0.576868 0C-1.63226 0 -3.42312 1.79086 -3.42312 4C-3.42312 9 8 14 8 14C8 14 19.4231 9 19.4231 4C19.4231 1.79086 17.6323 0 15.4231 0C13.7768 0 12.3481 0.957277 11.7116 2.33749C11.075 0.957277 9.64631 0 8 0Z")';
+      h.style.transition = 'transform 10s linear, opacity 10s linear';
+      document.body.appendChild(h);
+      requestAnimationFrame(()=>{ h.style.transform = `translateY(-110vh) translateX(${(Math.random()*60-30)}px)`; h.style.opacity = 0; });
+      setTimeout(()=>h.remove(), 10000);
+    }
+    setInterval(heart, 700);
+  </script>
+</body>
+</html>
